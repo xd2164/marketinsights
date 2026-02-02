@@ -1,0 +1,257 @@
+/* WWC Comparison Styles */
+
+.wwc-comparison {
+  padding: 2rem;
+}
+
+.comparison-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.comparison-header h2 {
+  color: var(--primary-color);
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.comparison-header .subtitle {
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.approach-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: var(--shadow);
+  border-top: 4px solid;
+}
+
+.wwc-approach {
+  border-top-color: #ff6b6b;
+}
+
+.learning-oriented {
+  border-top-color: #51cf66;
+}
+
+.approach-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.approach-header h3 {
+  color: var(--text-color);
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.approach-badge {
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.approach-badge.retrospective {
+  background: #ffe0e0;
+  color: #c33;
+}
+
+.approach-badge.predictive {
+  background: #e0ffe0;
+  color: #3c3;
+}
+
+.approach-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.core-question {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary-color);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.focus {
+  color: #666;
+  line-height: 1.6;
+}
+
+.stats-mini {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-around;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-item .stat-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.stat-item .stat-label {
+  display: block;
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.25rem;
+}
+
+.strengths,
+.limitations {
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.strengths {
+  background: #e8f5e9;
+  border-left: 4px solid #51cf66;
+}
+
+.limitations {
+  background: #fff3e0;
+  border-left: 4px solid #ffa94d;
+}
+
+.strengths h4,
+.limitations h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  color: var(--text-color);
+}
+
+.strengths ul,
+.limitations ul {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.strengths li,
+.limitations li {
+  margin: 0.5rem 0;
+  line-height: 1.5;
+}
+
+.comparison-stats {
+  margin: 3rem 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.stat-card h4 {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-card .stat-number {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--primary-color);
+  margin: 0.5rem 0;
+}
+
+.stat-card p {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.key-differences {
+  margin-top: 3rem;
+  background: var(--card-bg);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.key-differences h3 {
+  color: var(--primary-color);
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.differences-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.difference-item {
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary-color);
+}
+
+.difference-item h4 {
+  color: var(--text-color);
+  font-size: 1.1rem;
+  margin: 0 0 1rem 0;
+}
+
+.difference-item p {
+  margin: 0.5rem 0;
+  line-height: 1.6;
+  color: #666;
+}
+
+.difference-item strong {
+  color: var(--text-color);
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+  .comparison-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .differences-grid {
+    grid-template-columns: 1fr;
+  }
+}

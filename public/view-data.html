@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Artificial Analysis Data</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; padding: 1.5rem; max-width: 1200px; margin: 0 auto; background: #f8fafc; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #1e293b; }
+    p { color: #64748b; margin-bottom: 1rem; font-size: 0.95rem; }
+    .pick { background: #fff; border: 2px dashed #6366f1; border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; text-align: center; }
+    .pick label { display: inline-block; padding: 0.75rem 1.5rem; background: #6366f1; color: white; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .pick input[type=file] { display: none; }
+    .pick span { display: block; margin-top: 0.75rem; font-size: 0.9rem; color: #64748b; }
+    .out { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; overflow-x: auto; }
+    .out h2 { font-size: 1.1rem; margin-bottom: 0.75rem; color: #475569; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f1f5f9; color: #475569; font-weight: 600; }
+    tr:hover { background: #f8fafc; }
+    .err { background: #fef2f2; color: #b91c1c; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>View Artificial Analysis Data</h1>
+  <p>No server needed. Click below and choose a JSON file from <code>data/artificial-analysis/</code> (e.g. llms-models.json, text-to-image.json).</p>
+
+  <div class="pick">
+    <label for="file">Choose JSON file</label>
+    <input type="file" id="file" accept=".json">
+    <span id="fname"></span>
+  </div>
+
+  <div class="out" id="out">
+    <p style="color:#94a3b8;">Data will appear here after you select a file.</p>
+  </div>
+
+  <script>
+    function esc(s) {
+      if (s == null) return '';
+      var d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+    function num(n) {
+      if (n == null) return '—';
+      if (typeof n === 'number') return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      return String(n);
+    }
+
+    document.getElementById('file').onchange = function() {
+      var f = this.files[0];
+      if (!f) return;
+      document.getElementById('fname').textContent = f.name;
+
+      var out = document.getElementById('out');
+      var r = new FileReader();
+      r.onload = function() {
+        try {
+          var raw = r.result;
+          var json = JSON.parse(raw);
+          var list = json.data || [];
+          if (list.length === 0) {
+            out.innerHTML = '<p>This file has no "data" array.</p>';
+            return;
+          }
+
+          var sample = list[0];
+          var isLLM = sample.evaluations != null || sample.pricing != null;
+
+          if (isLLM) {
+            var rows = list.slice(0, 80).map(function(m, i) {
+              var ev = m.evaluations || {};
+              var pr = m.pricing || {};
+              return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(m.name) + '</strong></td><td>' + esc(m.model_creator && m.model_creator.name) + '</td><td>' + num(ev.artificial_analysis_intelligence_index) + '</td><td>' + num(ev.artificial_analysis_coding_index) + '</td><td>' + num(ev.artificial_analysis_math_index) + '</td><td>$' + num(pr.price_1m_output_tokens) + '</td><td>' + num(m.median_output_tokens_per_second) + '</td></tr>';
+            }).join('');
+            out.innerHTML = '<h2>LLM models (' + list.length + ' total, showing up to 80)</h2><table><thead><tr><th>#</th><th>Model</th><th>Creator</th><th>Intelligence</th><th>Coding</th><th>Math</th><th>Output $/1M</th><th>Speed</th></tr></thead><tbody>' + rows + '</tbody></table>';
+          } else {
+            var rows = list.slice(0, 50).map(function(m) {
+              return '<tr><td>' + (m.rank != null ? m.rank : '—') + '</td><td><strong>' + esc(m.name) + '</strong></td><td>' + esc(m.model_creator && m.model_creator.name) + '</td><td>' + num(m.elo) + '</td><td>' + esc(m.ci95) + '</td><td>' + num(m.appearances) + '</td><td>' + esc(m.release_date) + '</td></tr>';
+            }).join('');
+            out.innerHTML = '<h2>Models (' + list.length + ' total, showing up to 50)</h2><table><thead><tr><th>Rank</th><th>Model</th><th>Creator</th><th>ELO</th><th>CI 95%</th><th>Appearances</th><th>Release</th></tr></thead><tbody>' + rows + '</tbody></table>';
+          }
+        } catch (e) {
+          out.innerHTML = '<div class="err">Error: ' + esc(e.message) + '</div>';
+        }
+      };
+      r.onerror = function() {
+        out.innerHTML = '<div class="err">Could not read file.</div>';
+      };
+      r.readAsText(f);
+    };
+  </script>
+</body>
+</html>

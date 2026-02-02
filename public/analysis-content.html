@@ -1,0 +1,31 @@
+<!-- Fragment: used by build script to inject Analysis tab content. -->
+<div class="analysis-view">
+  <p class="analysis-intro">This view uses Artificial Analysis benchmark data to support three strategic lenses. Data is model- and creator-centric; education/workforce segments and VC activity require other sources.</p>
+
+  <section class="pillar">
+    <h2>1. Hyperscaler growth areas</h2>
+    <p>Infrastructure expansion and product launches: where large providers are placing bets (model count, modalities, and recency).</p>
+    <div id="hyperscaler-table"></div>
+    <p class="caveat">Strategic intent is inferred from model footprint and modalities (e.g., text-to-video, image-to-video). Announcements and investments are not in this dataset.</p>
+  </section>
+
+  <section class="pillar">
+    <h2>2. Market segments of focus</h2>
+    <p>K–12, postsecondary, advising/navigation/tutoring, and workforce scaling.</p>
+    <p class="caveat"><strong>Data scope:</strong> This dataset does not tag by segment (K–12, postsecondary, workforce). Below: proxy by <em>capability segment</em> (LLM, image, video, speech) and creator diversity as a signal of market activity.</p>
+    <div id="segment-table"></div>
+    <p class="caveat">Startup counts, investment volume, and VC momentum by segment need external data (e.g., Crunchbase, PitchBook, segment-specific reports).</p>
+  </section>
+
+  <section class="pillar">
+    <h2>3. Capability acceleration</h2>
+    <p>Infrastructure and system design: portable memory/context, agentic systems, lock-in vs openness, open protocols.</p>
+    <div id="capability-table"></div>
+    <ul class="caveat-list">
+      <li><strong>Portable memory and learner context:</strong> Not in this dataset. Track via product announcements, APIs, and specs.</li>
+      <li><strong>Agentic systems:</strong> Not directly tagged. Coding/reasoning benchmarks (e.g., LiveCodeBench, SciCode) are proxy for infrastructure that could support agentic workflows.</li>
+      <li><strong>Lock-in vs openness:</strong> Creator diversity and model count per modality are a proxy for ecosystem diversity; open vs proprietary is not in this dataset.</li>
+      <li><strong>Open protocols and standards:</strong> Not in this dataset. Track via announcements (memory, context, interoperability APIs/specs).</li>
+    </ul>
+  </section>
+</div>

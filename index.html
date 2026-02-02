@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evidence Ladder | Organize & Visualize Evidence</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: #1a1a2e;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .sidebar h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 0.5rem;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        /* Ladder Display */
+        .ladder-container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            min-height: 600px;
+        }
+
+        .ladder-container h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            font-weight: 700;
+        }
+
+        .ladder {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .ladder-rung {
+            position: relative;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-left: 5px solid #667eea;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .ladder-rung:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .ladder-rung::before {
+            content: '';
+            position: absolute;
+            left: -2px;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .rung-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .rung-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .rung-level {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .rung-description {
+            color: #555;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .rung-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .rung-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .rung-meta-item strong {
+            color: #2c3e50;
+        }
+
+        .rung-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+        }
+
+        /* Level Colors */
+        .level-1 { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); }
+        .level-2 { background: linear-gradient(135deg, #ffa94d 0%, #ff8c42 100%); }
+        .level-3 { background: linear-gradient(135deg, #ffd93d 0%, #f6c23e 100%); }
+        .level-4 { background: linear-gradient(135deg, #51cf66 0%, #40c057 100%); }
+        .level-5 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Filter/Sort */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .controls select,
+        .controls input {
+            padding: 0.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* View Containers */
+        .view-container {
+            width: 100%;
+        }
+
+        .holistic-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .holistic-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .holistic-view .two-column {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* Timeline Section */
+        .timeline-section {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .timeline-section h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .timeline-section h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Evidence Ladder</h1>
+            <p>Learning-Centered Predictive Evidence Infrastructure</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem; opacity: 0.8;">From Retrospective Proof to Learning-Oriented Evidence</p>
+            <div style="margin-top: 1rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <button onclick="showView('holistic')" class="btn" style="width: auto; padding: 0.5rem 1rem; font-size: 0.9rem;" id="btn-holistic">Holistic View</button>
+                <button onclick="showView('ladder')" class="btn" style="width: auto; padding: 0.5rem 1rem; font-size: 0.9rem; background: rgba(255,255,255,0.2);" id="btn-ladder">Evidence Ladder</button>
+                <button onclick="showView('timeline')" class="btn" style="width: auto; padding: 0.5rem 1rem; font-size: 0.9rem; background: rgba(255,255,255,0.2);" id="btn-timeline">Timeline Only</button>
+            </div>
+        </header>
+
+        <!-- Holistic View Container -->
+        <div id="holistic-view" class="view-container">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Total Evidence Items</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="levelCount">0</div>
+                    <div class="stat-label">Evidence Levels</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="interventionCount">0</div>
+                    <div class="stat-label">Interventions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="yearSpan">0</div>
+                    <div class="stat-label">Years of Evidence</div>
+                </div>
+            </div>
+
+            <!-- Holistic Dashboard Grid -->
+            <div class="holistic-grid" style="display: grid; grid-template-columns: 350px 1fr; gap: 2rem; margin-top: 2rem;">
+                <!-- Sidebar with Form -->
+                <div class="sidebar">
+                    <h2>Add Evidence</h2>
+                    <form id="evidenceForm">
+                        <div class="form-group">
+                            <label for="title">Title *</label>
+                            <input type="text" id="title" name="title" required placeholder="Enter evidence title">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="level">Evidence Level *</label>
+                            <select id="level" name="level" required>
+                                <option value="">Select level</option>
+                                <option value="1">Level 1: Anecdotal/Opinion</option>
+                                <option value="2">Level 2: Case Studies</option>
+                                <option value="3">Level 3: Observational Studies</option>
+                                <option value="4">Level 4: Controlled Studies</option>
+                                <option value="5">Level 5: Systematic Reviews/Meta-Analysis</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description" placeholder="Describe the evidence..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="source">Source</label>
+                            <input type="text" id="source" name="source" placeholder="Source or citation">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" name="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="intervention">Intervention (Optional)</label>
+                            <input type="text" id="intervention" name="intervention" placeholder="Intervention name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Location/State (Optional)</label>
+                            <select id="location" name="location">
+                                <option value="">Select state</option>
+                                <option value="AL">Alabama</option>
+                                <option value="AK">Alaska</option>
+                                <option value="AZ">Arizona</option>
+                                <option value="AR">Arkansas</option>
+                                <option value="CA">California</option>
+                                <option value="CO">Colorado</option>
+                                <option value="CT">Connecticut</option>
+                                <option value="DE">Delaware</option>
+                                <option value="FL">Florida</option>
+                                <option value="GA">Georgia</option>
+                                <option value="HI">Hawaii</option>
+                                <option value="ID">Idaho</option>
+                                <option value="IL">Illinois</option>
+                                <option value="IN">Indiana</option>
+                                <option value="IA">Iowa</option>
+                                <option value="KS">Kansas</option>
+                                <option value="KY">Kentucky</option>
+                                <option value="LA">Louisiana</option>
+                                <option value="ME">Maine</option>
+                                <option value="MD">Maryland</option>
+                                <option value="MA">Massachusetts</option>
+                                <option value="MI">Michigan</option>
+                                <option value="MN">Minnesota</option>
+                                <option value="MS">Mississippi</option>
+                                <option value="MO">Missouri</option>
+                                <option value="MT">Montana</option>
+                                <option value="NE">Nebraska</option>
+                                <option value="NV">Nevada</option>
+                                <option value="NH">New Hampshire</option>
+                                <option value="NJ">New Jersey</option>
+                                <option value="NM">New Mexico</option>
+                                <option value="NY">New York</option>
+                                <option value="NC">North Carolina</option>
+                                <option value="ND">North Dakota</option>
+                                <option value="OH">Ohio</option>
+                                <option value="OK">Oklahoma</option>
+                                <option value="OR">Oregon</option>
+                                <option value="PA">Pennsylvania</option>
+                                <option value="RI">Rhode Island</option>
+                                <option value="SC">South Carolina</option>
+                                <option value="SD">South Dakota</option>
+                                <option value="TN">Tennessee</option>
+                                <option value="TX">Texas</option>
+                                <option value="UT">Utah</option>
+                                <option value="VT">Vermont</option>
+                                <option value="VA">Virginia</option>
+                                <option value="WA">Washington</option>
+                                <option value="WV">West Virginia</option>
+                                <option value="WI">Wisconsin</option>
+                                <option value="WY">Wyoming</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn">Add Evidence</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+                    </form>
+                </div>
+
+                <!-- Main Content Area - Holistic View -->
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    <!-- Quick Overview Cards -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Evidence Ladder</div>
+                            <div style="font-size: 2rem; font-weight: 800;" id="holistic-ladder-count">0</div>
+                            <div style="font-size: 0.85rem; opacity: 0.8; margin-top: 0.5rem;">Items organized by level</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #51cf66 0%, #40c057 100%); color: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Timeline</div>
+                            <div style="font-size: 2rem; font-weight: 800;" id="holistic-timeline-years">0</div>
+                            <div style="font-size: 0.85rem; opacity: 0.8; margin-top: 0.5rem;">Years of evidence</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #ffa94d 0%, #ff922b 100%); color: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">Taxonomy</div>
+                            <div style="font-size: 2rem; font-weight: 800;" id="holistic-taxonomy-types">5</div>
+                            <div style="font-size: 0.85rem; opacity: 0.8; margin-top: 0.5rem;">Evidence types</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #ff6b6b 0%, #fa5252 100%); color: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                            <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">US Map</div>
+                            <div style="font-size: 2rem; font-weight: 800;" id="holistic-map-states">0</div>
+                            <div style="font-size: 0.85rem; opacity: 0.8; margin-top: 0.5rem;">States with data</div>
+                        </div>
+                    </div>
+
+                    <!-- Evidence Ladder (Compact) -->
+                    <div class="ladder-container" style="min-height: 350px; max-height: 400px; overflow-y: auto;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h2 style="color: #667eea; font-size: 1.3rem;">Evidence Ladder</h2>
+                            <div class="controls">
+                                <select id="filterLevel" onchange="filterLadder()" style="font-size: 0.85rem; padding: 0.5rem;">
+                                    <option value="">All Levels</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                    <option value="4">Level 4</option>
+                                    <option value="5">Level 5</option>
+                                </select>
+                                <select id="sortBy" onchange="sortLadder()" style="font-size: 0.85rem; padding: 0.5rem;">
+                                    <option value="level-desc">Level (High to Low)</option>
+                                    <option value="level-asc">Level (Low to High)</option>
+                                    <option value="date-desc">Date (Newest)</option>
+                                    <option value="date-asc">Date (Oldest)</option>
+                                    <option value="title">Title (A-Z)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="ladder" class="ladder">
+                            <div class="empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                                </svg>
+                                <h3>No Evidence Added Yet</h3>
+                                <p>Start building your evidence ladder by adding items using the form on the left.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Two Column Layout for Visualizations -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <!-- Timeline Visualization (Left) -->
+                        <div class="timeline-section" id="timeline-section" style="background: rgba(255, 255, 255, 0.98); border-radius: 16px; padding: 1.5rem; box-shadow: 0 8px 32px rgba(0,0,0,0.2);">
+                            <h2 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem; font-weight: 700;">Evidence Timeline</h2>
+                            <p style="color: #666; margin-bottom: 1.5rem; font-size: 0.9rem;">Historical progression of evidence</p>
+                            
+                            <div id="timeline-container" style="min-height: 300px; position: relative; width: 100%;">
+                                <div class="empty-state" style="text-align: center; padding: 2rem; color: #999;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 60px; height: 60px; margin: 0 auto 1rem; opacity: 0.3;">
+                                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                                    </svg>
+                                    <p style="font-size: 0.9rem;">Add evidence with dates to see timeline</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- US Map Visualization (Right) -->
+                        <div id="us-map-section" style="background: rgba(255, 255, 255, 0.98); border-radius: 16px; padding: 1.5rem; box-shadow: 0 8px 32px rgba(0,0,0,0.2);">
+                            <h2 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem; font-weight: 700;">Evidence by Location</h2>
+                            <p style="color: #666; margin-bottom: 1.5rem; font-size: 0.9rem;">Click states to view evidence data</p>
+                            <div id="us-map-container" style="min-height: 300px; position: relative; width: 100%; background: #f8f9fa; border-radius: 12px; padding: 1rem;">
+                                <div id="us-map" style="width: 100%; height: 300px; position: relative;"></div>
+                            </div>
+                            <div id="state-info" style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; display: none; font-size: 0.85rem;">
+                                <h3 id="state-name" style="color: #667eea; font-size: 1.1rem; margin-bottom: 0.75rem;"></h3>
+                                <div id="state-details" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Taxonomy Map -->
+                    <div id="taxonomy-map" style="background: rgba(255, 255, 255, 0.98); border-radius: 16px; padding: 1.5rem; box-shadow: 0 8px 32px rgba(0,0,0,0.2);">
+                        <h2 style="color: #667eea; font-size: 1.3rem; margin-bottom: 0.5rem; font-weight: 700;">Evidence Taxonomy Map</h2>
+                        <p style="color: #666; margin-bottom: 1.5rem; font-size: 0.9rem;">Visual hierarchy of evidence types and maturity levels</p>
+                        <div id="taxonomy-container" style="min-height: 300px; position: relative; width: 100%;">
+                            <!-- Taxonomy visualization will be rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Holistic Insights Summary -->
+                    <div id="holistic-insights" style="background: rgba(255, 255, 255, 0.98); border-radius: 16px; padding: 2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.2); margin-top: 2rem;">
+                        <h2 style="color: #667eea; font-size: 1.5rem; margin-bottom: 1.5rem; font-weight: 700;">Holistic Insights</h2>
+                        <div id="insights-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #667eea;">
+                                <h3 style="color: #2c3e50; font-size: 1.1rem; margin-bottom: 0.5rem;">Evidence Maturity</h3>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0;" id="maturity-insight">Analyzing evidence distribution across maturity levels...</p>
+                            </div>
+                            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #51cf66;">
+                                <h3 style="color: #2c3e50; font-size: 1.1rem; margin-bottom: 0.5rem;">Context Coverage</h3>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0;" id="context-insight">Evaluating contextual diversity...</p>
+                            </div>
+                            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #ffa94d;">
+                                <h3 style="color: #2c3e50; font-size: 1.1rem; margin-bottom: 0.5rem;">Temporal Patterns</h3>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0;" id="temporal-insight">Identifying evidence accumulation trends...</p>
+                            </div>
+                            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #764ba2;">
+                                <h3 style="color: #2c3e50; font-size: 1.1rem; margin-bottom: 0.5rem;">Intervention Focus</h3>
+                                <p style="color: #666; font-size: 0.9rem; margin: 0;" id="intervention-insight">Analyzing intervention evidence distribution...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ladder Only View -->
+        <div id="ladder-view" class="view-container" style="display: none;">
+            <div class="main-content">
+                <div class="sidebar">
+                    <h2>Add Evidence</h2>
+                    <form id="evidenceForm2">
+                        <div class="form-group">
+                            <label for="title2">Title *</label>
+                            <input type="text" id="title2" name="title" required placeholder="Enter evidence title">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="level2">Evidence Level *</label>
+                            <select id="level2" name="level" required>
+                                <option value="">Select level</option>
+                                <option value="1">Level 1: Anecdotal/Opinion</option>
+                                <option value="2">Level 2: Case Studies</option>
+                                <option value="3">Level 3: Observational Studies</option>
+                                <option value="4">Level 4: Controlled Studies</option>
+                                <option value="5">Level 5: Systematic Reviews/Meta-Analysis</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description2">Description</label>
+                            <textarea id="description2" name="description" placeholder="Describe the evidence..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="source2">Source</label>
+                            <input type="text" id="source2" name="source" placeholder="Source or citation">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date2">Date</label>
+                            <input type="date" id="date2" name="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="intervention2">Intervention (Optional)</label>
+                            <input type="text" id="intervention2" name="intervention" placeholder="Intervention name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location2">Location/State (Optional)</label>
+                            <select id="location2" name="location">
+                                <option value="">Select state</option>
+                                <option value="AL">Alabama</option>
+                                <option value="AK">Alaska</option>
+                                <option value="AZ">Arizona</option>
+                                <option value="AR">Arkansas</option>
+                                <option value="CA">California</option>
+                                <option value="CO">Colorado</option>
+                                <option value="CT">Connecticut</option>
+                                <option value="DE">Delaware</option>
+                                <option value="FL">Florida</option>
+                                <option value="GA">Georgia</option>
+                                <option value="HI">Hawaii</option>
+                                <option value="ID">Idaho</option>
+                                <option value="IL">Illinois</option>
+                                <option value="IN">Indiana</option>
+                                <option value="IA">Iowa</option>
+                                <option value="KS">Kansas</option>
+                                <option value="KY">Kentucky</option>
+                                <option value="LA">Louisiana</option>
+                                <option value="ME">Maine</option>
+                                <option value="MD">Maryland</option>
+                                <option value="MA">Massachusetts</option>
+                                <option value="MI">Michigan</option>
+                                <option value="MN">Minnesota</option>
+                                <option value="MS">Mississippi</option>
+                                <option value="MO">Missouri</option>
+                                <option value="MT">Montana</option>
+                                <option value="NE">Nebraska</option>
+                                <option value="NV">Nevada</option>
+                                <option value="NH">New Hampshire</option>
+                                <option value="NJ">New Jersey</option>
+                                <option value="NM">New Mexico</option>
+                                <option value="NY">New York</option>
+                                <option value="NC">North Carolina</option>
+                                <option value="ND">North Dakota</option>
+                                <option value="OH">Ohio</option>
+                                <option value="OK">Oklahoma</option>
+                                <option value="OR">Oregon</option>
+                                <option value="PA">Pennsylvania</option>
+                                <option value="RI">Rhode Island</option>
+                                <option value="SC">South Carolina</option>
+                                <option value="SD">South Dakota</option>
+                                <option value="TN">Tennessee</option>
+                                <option value="TX">Texas</option>
+                                <option value="UT">Utah</option>
+                                <option value="VT">Vermont</option>
+                                <option value="VA">Virginia</option>
+                                <option value="WA">Washington</option>
+                                <option value="WV">West Virginia</option>
+                                <option value="WI">Wisconsin</option>
+                                <option value="WY">Wyoming</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn">Add Evidence</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm2()">Clear Form</button>
+                    </form>
+                </div>
+
+                <div class="ladder-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2>Evidence Ladder</h2>
+                        <div class="controls">
+                            <select id="filterLevel2" onchange="filterLadder()">
+                                <option value="">All Levels</option>
+                                <option value="1">Level 1</option>
+                                <option value="2">Level 2</option>
+                                <option value="3">Level 3</option>
+                                <option value="4">Level 4</option>
+                                <option value="5">Level 5</option>
+                            </select>
+                            <select id="sortBy2" onchange="sortLadder()">
+                                <option value="level-desc">Level (High to Low)</option>
+                                <option value="level-asc">Level (Low to High)</option>
+                                <option value="date-desc">Date (Newest)</option>
+                                <option value="date-asc">Date (Oldest)</option>
+                                <option value="title">Title (A-Z)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="ladder2" class="ladder">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                            <h3>No Evidence Added Yet</h3>
+                            <p>Start building your evidence ladder by adding items using the form on the left.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Only View -->
+        <div id="timeline-view" class="view-container" style="display: none;">
+            <div class="timeline-section" style="background: rgba(255, 255, 255, 0.98); border-radius: 16px; padding: 2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.2);">
+                <h2 style="color: #667eea; font-size: 1.5rem; margin-bottom: 1rem; font-weight: 700;">Evidence Timeline: Understanding Education Burden</h2>
+                <p style="color: #666; margin-bottom: 2rem;">Historical progression of evidence accumulation and intervention development</p>
+                
+                <div id="timeline-container2" style="min-height: 600px; position: relative; width: 100%;">
+                    <div class="empty-state" style="text-align: center; padding: 4rem 2rem; color: #999;">
+                        <p>Loading timeline visualization...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    <script>
+        let evidenceItems = [];
+        let currentFilter = '';
+        let currentSort = 'level-desc';
+
+        // Load from localStorage
+        function loadEvidence() {
+            const saved = localStorage.getItem('evidenceLadder');
+            if (saved) {
+                try {
+                    evidenceItems = JSON.parse(saved);
+                    renderLadder();
+                    updateStats();
+                } catch (e) {
+                    console.error('Error loading evidence:', e);
+                    evidenceItems = [];
+                    updateStats();
+                }
+            } else {
+                // Initialize with empty state
+                evidenceItems = [];
+                updateStats();
+            }
+        }
+
+        // Save to localStorage
+        function saveEvidence() {
+            localStorage.setItem('evidenceLadder', JSON.stringify(evidenceItems));
+        }
+
+        // Add evidence
+        document.getElementById('evidenceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const evidence = {
+                id: Date.now(),
+                title: formData.get('title'),
+                level: parseInt(formData.get('level')),
+                description: formData.get('description'),
+                source: formData.get('source'),
+                date: formData.get('date') || new Date().toISOString().split('T')[0],
+                createdAt: new Date().toISOString(),
+                intervention: formData.get('intervention') || null
+            };
+
+            evidenceItems.push(evidence);
+            saveEvidence();
+            renderLadder();
+            updateStats();
+            clearForm();
+            // Sync ladder view if it's open
+            syncLadderView();
+        });
+
+        // Render ladder
+        function renderLadder() {
+            const ladderEl = document.getElementById('ladder');
+            
+            let filtered = [...evidenceItems];
+            
+            // Apply filter
+            if (currentFilter) {
+                filtered = filtered.filter(item => item.level === parseInt(currentFilter));
+            }
+            
+            // Apply sort
+            filtered.sort((a, b) => {
+                switch(currentSort) {
+                    case 'level-desc':
+                        return b.level - a.level;
+                    case 'level-asc':
+                        return a.level - b.level;
+                    case 'date-desc':
+                        return new Date(b.date) - new Date(a.date);
+                    case 'date-asc':
+                        return new Date(a.date) - new Date(b.date);
+                    case 'title':
+                        return a.title.localeCompare(b.title);
+                    default:
+                        return 0;
+                }
+            });
+
+            if (filtered.length === 0) {
+                ladderEl.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                        <h3>No Evidence Found</h3>
+                        <p>Try adjusting your filters or add new evidence items.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            ladderEl.innerHTML = filtered.map(item => {
+                const levelNames = {
+                    1: 'Anecdotal/Opinion',
+                    2: 'Case Studies',
+                    3: 'Observational Studies',
+                    4: 'Controlled Studies',
+                    5: 'Systematic Reviews/Meta-Analysis'
+                };
+
+                return `
+                    <div class="ladder-rung">
+                        <div class="rung-header">
+                            <div style="flex: 1;">
+                                <span class="rung-level level-${item.level}">Level ${item.level}: ${levelNames[item.level]}</span>
+                                <div class="rung-title">${escapeHtml(item.title)}</div>
+                            </div>
+                            <div class="rung-actions">
+                                <button class="btn btn-small btn-danger" onclick="deleteEvidence(${item.id})">Delete</button>
+                            </div>
+                        </div>
+                        ${item.description ? `<div class="rung-description">${escapeHtml(item.description)}</div>` : ''}
+                        <div class="rung-meta">
+                            ${item.source ? `<div class="rung-meta-item"><strong>Source:</strong> ${escapeHtml(item.source)}</div>` : ''}
+                            <div class="rung-meta-item"><strong>Date:</strong> ${formatDate(item.date)}</div>
+                            ${item.intervention ? `<div class="rung-meta-item"><strong>Intervention:</strong> ${escapeHtml(item.intervention)}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Delete evidence
+        function deleteEvidence(id) {
+            if (confirm('Are you sure you want to delete this evidence item?')) {
+                evidenceItems = evidenceItems.filter(item => item.id !== id);
+                saveEvidence();
+                renderLadder();
+                updateStats();
+            }
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('evidenceForm').reset();
+        }
+
+        // Filter ladder
+        function filterLadder() {
+            currentFilter = document.getElementById('filterLevel').value;
+            renderLadder();
+        }
+
+        // Sort ladder
+        function sortLadder() {
+            currentSort = document.getElementById('sortBy').value;
+            renderLadder();
+        }
+
+        // Update stats
+        function updateStats() {
+            document.getElementById('totalCount').textContent = evidenceItems.length;
+            const uniqueLevels = new Set(evidenceItems.map(item => item.level)).size;
+            document.getElementById('levelCount').textContent = uniqueLevels;
+            
+            // Calculate interventions and year span
+            const interventions = new Set(evidenceItems.map(item => item.intervention || 'Unknown').filter(i => i && i !== 'Unknown'));
+            document.getElementById('interventionCount').textContent = interventions.size || 0;
+            
+            const years = evidenceItems
+                .map(item => {
+                    if (item.date) {
+                        const date = new Date(item.date);
+                        return isNaN(date.getTime()) ? null : date.getFullYear();
+                    }
+                    return null;
+                })
+                .filter(y => y !== null && !isNaN(y));
+            if (years.length > 0) {
+                const yearSpan = Math.max(...years) - Math.min(...years) + 1;
+                document.getElementById('yearSpan').textContent = yearSpan;
+            } else {
+                document.getElementById('yearSpan').textContent = 0;
+            }
+            
+            // Update timeline
+            renderTimeline();
+            // Update holistic insights
+            updateHolisticInsights();
+            // Update taxonomy map
+            renderTaxonomyMap();
+            // Update US map
+            renderUSMap();
+            // Update holistic view quick stats
+            updateHolisticQuickStats();
+        }
+
+        // Update holistic view quick stats
+        function updateHolisticQuickStats() {
+            // Ladder count
+            const ladderCount = document.getElementById('holistic-ladder-count');
+            if (ladderCount) {
+                ladderCount.textContent = evidenceItems.length;
+            }
+
+            // Timeline years
+            const timelineYears = document.getElementById('holistic-timeline-years');
+            if (timelineYears) {
+                const years = evidenceItems
+                    .map(item => item.date ? new Date(item.date).getFullYear() : null)
+                    .filter(y => y !== null && !isNaN(y));
+                if (years.length > 0) {
+                    const yearSpan = Math.max(...years) - Math.min(...years) + 1;
+                    timelineYears.textContent = yearSpan;
+                } else {
+                    timelineYears.textContent = '0';
+                }
+            }
+
+            // Taxonomy types (always 5)
+            const taxonomyTypes = document.getElementById('holistic-taxonomy-types');
+            if (taxonomyTypes) {
+                taxonomyTypes.textContent = '5';
+            }
+
+            // Map states
+            const mapStates = document.getElementById('holistic-map-states');
+            if (mapStates) {
+                const states = new Set(evidenceItems.map(item => item.location).filter(l => l));
+                mapStates.textContent = states.size;
+            }
+        }
+
+        // Update holistic insights
+        function updateHolisticInsights() {
+            if (evidenceItems.length === 0) {
+                document.getElementById('maturity-insight').textContent = 'Add evidence to see maturity analysis';
+                document.getElementById('context-insight').textContent = 'Add evidence to see context coverage';
+                document.getElementById('temporal-insight').textContent = 'Add evidence with dates to see temporal patterns';
+                document.getElementById('intervention-insight').textContent = 'Add evidence with interventions to see distribution';
+                return;
+            }
+
+            // Maturity insight
+            const levelCounts = {};
+            evidenceItems.forEach(item => {
+                levelCounts[item.level] = (levelCounts[item.level] || 0) + 1;
+            });
+            const topLevel = Object.entries(levelCounts).sort((a, b) => b[1] - a[1])[0];
+            const levelNames = {1: 'Anecdotal', 2: 'Case Studies', 3: 'Observational', 4: 'Controlled', 5: 'Systematic Reviews'};
+            document.getElementById('maturity-insight').textContent = 
+                `Most evidence at Level ${topLevel[0]} (${levelNames[topLevel[0]]}): ${topLevel[1]} items`;
+
+            // Context insight
+            const interventions = new Set(evidenceItems.map(item => item.intervention).filter(i => i));
+            const hasDates = evidenceItems.filter(item => item.date).length;
+            document.getElementById('context-insight').textContent = 
+                `${interventions.size} interventions tracked, ${hasDates} items with temporal data`;
+
+            // Temporal insight
+            const years = evidenceItems
+                .map(item => item.date ? new Date(item.date).getFullYear() : null)
+                .filter(y => y !== null && !isNaN(y));
+            if (years.length > 0) {
+                const yearRange = Math.max(...years) - Math.min(...years) + 1;
+                const recent = years.filter(y => y >= new Date().getFullYear() - 2).length;
+                document.getElementById('temporal-insight').textContent = 
+                    `${yearRange} year span, ${recent} items in last 2 years`;
+            } else {
+                document.getElementById('temporal-insight').textContent = 'Add dates to evidence items to see temporal patterns';
+            }
+
+            // Intervention insight
+            const interventionCounts = {};
+            evidenceItems.forEach(item => {
+                const name = item.intervention || 'Unspecified';
+                interventionCounts[name] = (interventionCounts[name] || 0) + 1;
+            });
+            const topIntervention = Object.entries(interventionCounts).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('intervention-insight').textContent = 
+                `Most evidence for "${topIntervention[0]}": ${topIntervention[1]} items`;
+        }
+
+        // View switching
+        function showView(viewType) {
+            // Hide all views
+            document.querySelectorAll('.view-container').forEach(v => v.style.display = 'none');
+            
+            // Update button styles
+            document.querySelectorAll('[id^="btn-"]').forEach(btn => {
+                btn.style.background = 'rgba(255,255,255,0.2)';
+            });
+            
+            // Show selected view
+            if (viewType === 'holistic') {
+                document.getElementById('holistic-view').style.display = 'block';
+                document.getElementById('btn-holistic').style.background = 'rgba(255,255,255,0.3)';
+            } else if (viewType === 'ladder') {
+                document.getElementById('ladder-view').style.display = 'block';
+                document.getElementById('btn-ladder').style.background = 'rgba(255,255,255,0.3)';
+                // Sync form and ladder
+                syncLadderView();
+            } else if (viewType === 'timeline') {
+                document.getElementById('timeline-view').style.display = 'block';
+                document.getElementById('btn-timeline').style.background = 'rgba(255,255,255,0.3)';
+                // Render timeline in timeline-only view
+                setTimeout(() => {
+                    const container = document.getElementById('timeline-container2');
+                    if (container) {
+                        const originalContainer = document.getElementById('timeline-container');
+                        if (originalContainer && originalContainer.innerHTML) {
+                            container.innerHTML = originalContainer.innerHTML;
+                        } else {
+                            renderTimeline();
+                            container.innerHTML = document.getElementById('timeline-container').innerHTML;
+                        }
+                    }
+                }, 100);
+            }
+        }
+
+        function syncLadderView() {
+            // Sync ladder display between views
+            const ladder1 = document.getElementById('ladder');
+            const ladder2 = document.getElementById('ladder2');
+            if (ladder1 && ladder2) {
+                ladder2.innerHTML = ladder1.innerHTML;
+            }
+        }
+
+        // Utility functions
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        // Handle second form
+        const form2 = document.getElementById('evidenceForm2');
+        if (form2) {
+            form2.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const evidence = {
+                    id: Date.now(),
+                    title: formData.get('title'),
+                    level: parseInt(formData.get('level')),
+                    description: formData.get('description'),
+                    source: formData.get('source'),
+                    date: formData.get('date') || new Date().toISOString().split('T')[0],
+                    createdAt: new Date().toISOString(),
+                    intervention: formData.get('intervention') || null,
+                    location: formData.get('location') || null
+                };
+
+                evidenceItems.push(evidence);
+                saveEvidence();
+                renderLadder();
+                updateStats();
+                clearForm2();
+            });
+        }
+
+        function clearForm2() {
+            const form = document.getElementById('evidenceForm2');
+            if (form) form.reset();
+        }
+
+        // Timeline Visualization
+        function renderTimeline() {
+            console.log('renderTimeline called, evidenceItems.length:', evidenceItems.length);
+            const timelineContainer = document.getElementById('timeline-container');
+            if (!timelineContainer) {
+                console.error('Timeline container not found');
+                return;
+            }
+            console.log('Timeline container found');
+            
+            if (evidenceItems.length === 0) {
+                timelineContainer.innerHTML = `
+                    <div class="empty-state" style="text-align: center; padding: 4rem 2rem; color: #999;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 100px; height: 100px; margin: 0 auto 1rem; opacity: 0.3;">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: #666;">No Evidence Data Yet</h3>
+                        <p style="font-size: 1rem;">Add evidence items using the form above to see the timeline visualization.</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem; color: #999;">The timeline will show how evidence accumulates over time and help you understand the education burden.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Process timeline data
+            const byYear = {};
+            const byIntervention = {};
+            let earliestYear = Infinity;
+            let latestYear = -Infinity;
+
+            evidenceItems.forEach(item => {
+                const dateStr = item.date || item.createdAt;
+                if (!dateStr) return;
+                
+                const date = new Date(dateStr);
+                if (isNaN(date.getTime())) return;
+                
+                const year = date.getFullYear();
+                if (isNaN(year)) return;
+                
+                earliestYear = Math.min(earliestYear, year);
+                latestYear = Math.max(latestYear, year);
+
+                if (!byYear[year]) {
+                    byYear[year] = { year, count: 0, interventions: new Set() };
+                }
+                byYear[year].count++;
+                if (item.intervention) {
+                    byYear[year].interventions.add(item.intervention);
+                }
+
+                const interventionName = item.intervention || 'Unknown';
+                if (!byIntervention[interventionName]) {
+                    byIntervention[interventionName] = { name: interventionName, count: 0, firstYear: year, lastYear: year };
+                }
+                byIntervention[interventionName].count++;
+                byIntervention[interventionName].firstYear = Math.min(byIntervention[interventionName].firstYear, year);
+                byIntervention[interventionName].lastYear = Math.max(byIntervention[interventionName].lastYear, year);
+            });
+
+            const years = Object.keys(byYear).map(y => parseInt(y)).sort((a, b) => a - b);
+            if (years.length === 0 || earliestYear === Infinity || latestYear === -Infinity) {
+                timelineContainer.innerHTML = `
+                    <div class="empty-state" style="text-align: center; padding: 4rem 2rem; color: #999;">
+                        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: #666;">No Valid Dates Found</h3>
+                        <p style="font-size: 1rem;">Please add evidence items with dates to see the timeline visualization.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const maxCount = Math.max(...Object.values(byYear).map(y => y.count), 1);
+            const yearRange = latestYear - earliestYear + 1;
+
+            // Render timeline
+            let timelineHTML = `
+                <div style="margin-bottom: 3rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem; font-size: 1.2rem;">Evidence Accumulation Over Time</h3>
+                    <div style="display: flex; align-items: flex-end; gap: 0.5rem; height: 300px; padding: 1rem 0; border-bottom: 2px solid #e0e0e0;">
+            `;
+
+            years.forEach(year => {
+                const yearData = byYear[year];
+                const heightPercent = (yearData.count / maxCount) * 100;
+                timelineHTML += `
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;">
+                        <div style="font-weight: 700; color: #2c3e50; font-size: 0.9rem; margin-bottom: 0.5rem;">${year}</div>
+                        <div style="flex: 1; width: 100%; display: flex; align-items: flex-end;">
+                            <div style="width: 100%; height: ${Math.max(heightPercent, 5)}%; background: linear-gradient(180deg, #667eea 0%, #764ba2 100%); border-radius: 4px 4px 0 0; cursor: pointer; transition: opacity 0.2s; position: relative;"
+                                 onmouseover="this.style.opacity='0.8'" 
+                                 onmouseout="this.style.opacity='1'"
+                                 title="${year}: ${yearData.count} items, ${yearData.interventions.size} interventions">
+                            </div>
+                        </div>
+                        <div style="font-size: 0.75rem; color: #666; margin-top: 0.5rem;">${yearData.count}</div>
+                    </div>
+                `;
+            });
+
+            timelineHTML += `
+                    </div>
+                </div>
+            `;
+
+            // Intervention timeline
+            const topInterventions = Object.values(byIntervention)
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 15);
+
+            timelineHTML += `
+                <div style="margin-top: 3rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem; font-size: 1.2rem;">Intervention Evidence Timeline</h3>
+                    <div style="position: relative; height: ${topInterventions.length * 35}px; margin-top: 1rem; padding-top: 1rem;">
+            `;
+
+            topInterventions.forEach((intervention, index) => {
+                const leftPercent = ((intervention.firstYear - earliestYear) / yearRange) * 100;
+                const widthPercent = ((intervention.lastYear - intervention.firstYear + 1) / yearRange) * 100;
+                const intensity = Math.min(intervention.count / 10, 1);
+                
+                timelineHTML += `
+                    <div style="position: absolute; top: ${index * 35}px; left: ${leftPercent}%; width: ${widthPercent}%; height: 30px; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); border-radius: 4px; cursor: pointer; transition: transform 0.2s; display: flex; align-items: center; padding: 0 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); opacity: ${0.5 + intensity * 0.5};"
+                         onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.2)'"
+                         onmouseout="this.style.transform=''; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1)'"
+                         title="${escapeHtml(intervention.name)}: ${intervention.count} evidence items (${intervention.firstYear}-${intervention.lastYear})">
+                        <span style="color: white; font-size: 0.75rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(intervention.name.length > 25 ? intervention.name.substring(0, 25) + '...' : intervention.name)}</span>
+                    </div>
+                `;
+            });
+
+            // Year axis
+            timelineHTML += `
+                        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 30px; border-top: 1px solid #e0e0e0; display: flex;">
+            `;
+            
+            for (let i = 0; i <= yearRange; i += Math.max(1, Math.floor(yearRange / 10))) {
+                const year = earliestYear + i;
+                const leftPercent = (i / yearRange) * 100;
+                timelineHTML += `
+                    <div style="position: absolute; left: ${leftPercent}%; top: 0.5rem; font-size: 0.75rem; color: #666; transform: translateX(-50%);">${year}</div>
+                `;
+            }
+
+            timelineHTML += `
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Burden analysis
+            const totalEvidence = evidenceItems.length;
+            const totalInterventions = Object.keys(byIntervention).length || 1;
+            const evidencePerIntervention = totalInterventions > 0 ? (totalEvidence / totalInterventions).toFixed(1) : '0.0';
+            const evidencePerYear = yearRange > 0 ? (totalEvidence / yearRange).toFixed(1) : '0.0';
+
+            timelineHTML += `
+                <div style="margin-top: 3rem; padding: 2rem; background: #f8f9fa; border-radius: 12px;">
+                    <h3 style="color: #667eea; margin-bottom: 1.5rem; font-size: 1.2rem;">Education Burden Analysis</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                        <div style="background: white; padding: 1.5rem; border-radius: 8px; text-align: center; border-left: 4px solid #667eea;">
+                            <h4 style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase;">Evidence Density</h4>
+                            <div style="font-size: 2rem; font-weight: 800; color: #667eea; margin: 0.5rem 0;">${evidencePerIntervention}</div>
+                            <p style="color: #666; font-size: 0.85rem; margin: 0;">Evidence items per intervention</p>
+                        </div>
+                        <div style="background: white; padding: 1.5rem; border-radius: 8px; text-align: center; border-left: 4px solid #667eea;">
+                            <h4 style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase;">Accumulation Rate</h4>
+                            <div style="font-size: 2rem; font-weight: 800; color: #667eea; margin: 0.5rem 0;">${evidencePerYear}</div>
+                            <p style="color: #666; font-size: 0.85rem; margin: 0;">Evidence items per year</p>
+                        </div>
+                        <div style="background: white; padding: 1.5rem; border-radius: 8px; text-align: center; border-left: 4px solid #667eea;">
+                            <h4 style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase;">Evidence Diversity</h4>
+                            <div style="font-size: 2rem; font-weight: 800; color: #667eea; margin: 0.5rem 0;">${uniqueLevels}</div>
+                            <p style="color: #666; font-size: 0.85rem; margin: 0;">Evidence levels represented</p>
+                        </div>
+                        <div style="background: white; padding: 1.5rem; border-radius: 8px; text-align: center; border-left: 4px solid #667eea;">
+                            <h4 style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase;">Time Span</h4>
+                            <div style="font-size: 2rem; font-weight: 800; color: #667eea; margin: 0.5rem 0;">${yearRange}</div>
+                            <p style="color: #666; font-size: 0.85rem; margin: 0;">Years of evidence collection</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            timelineContainer.innerHTML = timelineHTML;
+            console.log('Timeline rendered successfully');
+            
+            // Also update timeline-container2 if it exists (for timeline-only view)
+            const timelineContainer2 = document.getElementById('timeline-container2');
+            if (timelineContainer2) {
+                timelineContainer2.innerHTML = timelineHTML;
+            }
+        }
+
+        // Add sample data for demonstration
+        function addSampleData() {
+            if (evidenceItems.length > 0) return; // Don't add if data exists
+            
+            const sampleData = [
+                {
+                    id: Date.now() - 1000,
+                    title: 'AI Tutoring System - Reading Comprehension Study',
+                    level: 5,
+                    description: 'Randomized controlled trial showing positive effects on reading comprehension',
+                    source: 'Journal of Educational Technology',
+                    date: '2020-01-15',
+                    createdAt: '2020-01-15T00:00:00Z',
+                    intervention: 'AI Tutoring System',
+                    location: 'CA'
+                },
+                {
+                    id: Date.now() - 2000,
+                    title: 'Adaptive Learning Platform - Math Achievement',
+                    level: 4,
+                    description: 'Quasi-experimental study in urban middle schools',
+                    source: 'Education Research Quarterly',
+                    date: '2021-03-20',
+                    createdAt: '2021-03-20T00:00:00Z',
+                    intervention: 'Adaptive Learning Platform',
+                    location: 'NY'
+                },
+                {
+                    id: Date.now() - 3000,
+                    title: 'Personalized Learning Dashboard - Student Engagement',
+                    level: 3,
+                    description: 'Observational study tracking student engagement metrics',
+                    source: 'Learning Analytics Conference',
+                    date: '2022-06-10',
+                    createdAt: '2022-06-10T00:00:00Z',
+                    intervention: 'Personalized Learning Dashboard',
+                    location: 'TX'
+                },
+                {
+                    id: Date.now() - 4000,
+                    title: 'AI Tutoring System - Follow-up Study',
+                    level: 5,
+                    description: 'Longitudinal study showing sustained effects over 2 years',
+                    source: 'Journal of Educational Technology',
+                    date: '2022-09-05',
+                    createdAt: '2022-09-05T00:00:00Z',
+                    intervention: 'AI Tutoring System',
+                    location: 'CA'
+                },
+                {
+                    id: Date.now() - 5000,
+                    title: 'Adaptive Learning Platform - Rural Schools',
+                    level: 4,
+                    description: 'Implementation study in rural school districts',
+                    source: 'Rural Education Journal',
+                    date: '2023-02-14',
+                    createdAt: '2023-02-14T00:00:00Z',
+                    intervention: 'Adaptive Learning Platform',
+                    location: 'IL'
+                },
+                {
+                    id: Date.now() - 6000,
+                    title: 'Digital Assessment Tools - Statewide Study',
+                    level: 4,
+                    description: 'Large-scale implementation across multiple districts',
+                    source: 'State Education Department',
+                    date: '2023-08-20',
+                    createdAt: '2023-08-20T00:00:00Z',
+                    intervention: 'Digital Assessment Tools',
+                    location: 'FL'
+                }
+            ];
+            
+            evidenceItems = sampleData;
+            saveEvidence();
+            renderLadder();
+            updateStats();
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            loadEvidence();
+            // Show holistic view by default
+            showView('holistic');
+            // Render timeline immediately
+            setTimeout(() => {
+                renderTimeline();
+                updateHolisticInsights();
+            }, 50);
+        });
+        
+        // Fallback if DOMContentLoaded already fired
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                loadEvidence();
+                showView('holistic');
+                setTimeout(() => {
+                    renderTimeline();
+                    updateHolisticInsights();
+                    renderTaxonomyMap();
+                    renderUSMap();
+                }, 50);
+            });
+        } else {
+            loadEvidence();
+            showView('holistic');
+            setTimeout(() => {
+                renderTimeline();
+                updateHolisticInsights();
+                renderTaxonomyMap();
+                renderUSMap();
+                updateHolisticQuickStats();
+            }, 50);
+        }
+
+        // Render Taxonomy Map
+        function renderTaxonomyMap() {
+            const container = document.getElementById('taxonomy-container');
+            if (!container) return;
+
+            const taxonomy = {
+                'Evidence Types': {
+                    'Experimental': { color: '#667eea', description: 'Randomized controlled trials' },
+                    'Quasi-Experimental': { color: '#764ba2', description: 'Natural experiments, regression discontinuity' },
+                    'Implementation': { color: '#51cf66', description: 'Field deployment data, usage patterns' },
+                    'Qualitative': { color: '#ffa94d', description: 'Case studies, interviews, observations' },
+                    'Market': { color: '#ff6b6b', description: 'Adoption trends, vendor activity' }
+                },
+                'Maturity Levels': {
+                    'Emerging': { color: '#ffd43b', description: 'Initial evidence, early stage' },
+                    'Developing': { color: '#ffa94d', description: 'Growing body of evidence' },
+                    'Mature': { color: '#51cf66', description: 'Well-established evidence base' },
+                    'Established': { color: '#667eea', description: 'Comprehensive, validated evidence' }
+                },
+                'Evidence Levels': {
+                    'Level 1: Anecdotal/Opinion': { color: '#e9ecef', description: 'Lowest rigor' },
+                    'Level 2: Case Studies': { color: '#dee2e6', description: 'Descriptive evidence' },
+                    'Level 3: Observational Studies': { color: '#ced4da', description: 'Correlational evidence' },
+                    'Level 4: Controlled Studies': { color: '#adb5bd', description: 'Causal inference' },
+                    'Level 5: Systematic Reviews': { color: '#6c757d', description: 'Highest rigor' }
+                }
+            };
+
+            // Count evidence by category
+            const evidenceByType = {};
+            const evidenceByMaturity = {};
+            const evidenceByLevel = {};
+
+            evidenceItems.forEach(item => {
+                // Count by level
+                const levelName = `Level ${item.level}: ${getLevelName(item.level)}`;
+                evidenceByLevel[levelName] = (evidenceByLevel[levelName] || 0) + 1;
+            });
+
+            let html = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">';
+            
+            Object.entries(taxonomy).forEach(([category, items]) => {
+                html += `
+                    <div style="background: #f8f9fa; border-radius: 12px; padding: 1.5rem;">
+                        <h3 style="color: #2c3e50; font-size: 1.2rem; margin-bottom: 1rem; font-weight: 700;">${category}</h3>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                `;
+                
+                Object.entries(items).forEach(([name, data]) => {
+                    const count = category === 'Evidence Levels' ? (evidenceByLevel[name] || 0) : 0;
+                    html += `
+                        <div style="background: white; border-left: 4px solid ${data.color}; padding: 1rem; border-radius: 8px; cursor: pointer; transition: transform 0.2s;"
+                             onmouseover="this.style.transform='translateX(5px)'"
+                             onmouseout="this.style.transform=''">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <h4 style="color: #2c3e50; font-size: 1rem; font-weight: 600; margin: 0;">${name}</h4>
+                                ${count > 0 ? `<span style="background: ${data.color}; color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600;">${count}</span>` : ''}
+                            </div>
+                            <p style="color: #666; font-size: 0.85rem; margin: 0;">${data.description}</p>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function getLevelName(level) {
+            const names = {
+                1: 'Anecdotal/Opinion',
+                2: 'Case Studies',
+                3: 'Observational Studies',
+                4: 'Controlled Studies',
+                5: 'Systematic Reviews/Meta-Analysis'
+            };
+            return names[level] || 'Unknown';
+        }
+
+        // Render US Map
+        function renderUSMap() {
+            const container = document.getElementById('us-map');
+            if (!container) return;
+
+            // Simple US state coordinates (centroids for clickable areas)
+            const stateData = {
+                'AL': { name: 'Alabama', x: 50, y: 40, cx: 50, cy: 40 },
+                'AK': { name: 'Alaska', x: 20, y: 10, cx: 20, cy: 10 },
+                'AZ': { name: 'Arizona', x: 15, y: 35, cx: 15, cy: 35 },
+                'AR': { name: 'Arkansas', x: 45, y: 35, cx: 45, cy: 35 },
+                'CA': { name: 'California', x: 5, y: 30, cx: 5, cy: 30 },
+                'CO': { name: 'Colorado', x: 30, y: 30, cx: 30, cy: 30 },
+                'CT': { name: 'Connecticut', x: 90, y: 25, cx: 90, cy: 25 },
+                'DE': { name: 'Delaware', x: 88, y: 30, cx: 88, cy: 30 },
+                'FL': { name: 'Florida', x: 70, y: 50, cx: 70, cy: 50 },
+                'GA': { name: 'Georgia', x: 60, y: 40, cx: 60, cy: 40 },
+                'HI': { name: 'Hawaii', x: 25, y: 55, cx: 25, cy: 55 },
+                'ID': { name: 'Idaho', x: 20, y: 20, cx: 20, cy: 20 },
+                'IL': { name: 'Illinois', x: 50, y: 28, cx: 50, cy: 28 },
+                'IN': { name: 'Indiana', x: 55, y: 28, cx: 55, cy: 28 },
+                'IA': { name: 'Iowa', x: 45, y: 25, cx: 45, cy: 25 },
+                'KS': { name: 'Kansas', x: 40, y: 32, cx: 40, cy: 32 },
+                'KY': { name: 'Kentucky', x: 58, y: 32, cx: 58, cy: 32 },
+                'LA': { name: 'Louisiana', x: 45, y: 45, cx: 45, cy: 45 },
+                'ME': { name: 'Maine', x: 92, y: 15, cx: 92, cy: 15 },
+                'MD': { name: 'Maryland', x: 85, y: 30, cx: 85, cy: 30 },
+                'MA': { name: 'Massachusetts', x: 90, y: 22, cx: 90, cy: 22 },
+                'MI': { name: 'Michigan', x: 55, y: 20, cx: 55, cy: 20 },
+                'MN': { name: 'Minnesota', x: 48, y: 15, cx: 48, cy: 15 },
+                'MS': { name: 'Mississippi', x: 50, y: 42, cx: 50, cy: 42 },
+                'MO': { name: 'Missouri', x: 45, y: 30, cx: 45, cy: 30 },
+                'MT': { name: 'Montana', x: 28, y: 15, cx: 28, cy: 15 },
+                'NE': { name: 'Nebraska', x: 38, y: 26, cx: 38, cy: 26 },
+                'NV': { name: 'Nevada', x: 12, y: 28, cx: 12, cy: 28 },
+                'NH': { name: 'New Hampshire', x: 90, y: 20, cx: 90, cy: 20 },
+                'NJ': { name: 'New Jersey', x: 87, y: 28, cx: 87, cy: 28 },
+                'NM': { name: 'New Mexico', x: 25, y: 38, cx: 25, cy: 38 },
+                'NY': { name: 'New York', x: 82, y: 22, cx: 82, cy: 22 },
+                'NC': { name: 'North Carolina', x: 72, y: 35, cx: 72, cy: 35 },
+                'ND': { name: 'North Dakota', x: 42, y: 12, cx: 42, cy: 12 },
+                'OH': { name: 'Ohio', x: 62, y: 28, cx: 62, cy: 28 },
+                'OK': { name: 'Oklahoma', x: 38, y: 38, cx: 38, cy: 38 },
+                'OR': { name: 'Oregon', x: 8, y: 22, cx: 8, cy: 22 },
+                'PA': { name: 'Pennsylvania', x: 78, y: 26, cx: 78, cy: 26 },
+                'RI': { name: 'Rhode Island', x: 91, y: 24, cx: 91, cy: 24 },
+                'SC': { name: 'South Carolina', x: 68, y: 38, cx: 68, cy: 38 },
+                'SD': { name: 'South Dakota', x: 40, y: 20, cx: 40, cy: 20 },
+                'TN': { name: 'Tennessee', x: 56, y: 36, cx: 56, cy: 36 },
+                'TX': { name: 'Texas', x: 35, y: 45, cx: 35, cy: 45 },
+                'UT': { name: 'Utah', x: 18, y: 30, cx: 18, cy: 30 },
+                'VT': { name: 'Vermont', x: 88, y: 18, cx: 88, cy: 18 },
+                'VA': { name: 'Virginia', x: 78, y: 32, cx: 78, cy: 32 },
+                'WA': { name: 'Washington', x: 10, y: 15, cx: 10, cy: 15 },
+                'WV': { name: 'West Virginia', x: 68, y: 30, cx: 68, cy: 30 },
+                'WI': { name: 'Wisconsin', x: 52, y: 18, cx: 52, cy: 18 },
+                'WY': { name: 'Wyoming', x: 28, y: 24, cx: 28, cy: 24 }
+            };
+
+            // Count evidence by state
+            const evidenceByState = {};
+            evidenceItems.forEach(item => {
+                if (item.location) {
+                    evidenceByState[item.location] = (evidenceByState[item.location] || 0) + 1;
+                }
+            });
+
+            // Create SVG map
+            const maxCount = Math.max(...Object.values(evidenceByState), 1);
+            
+            let svg = `
+                <svg viewBox="0 0 100 60" style="width: 100%; height: 100%;">
+                    <defs>
+                        <linearGradient id="stateGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+            `;
+
+            // Draw state circles
+            Object.entries(stateData).forEach(([code, data]) => {
+                const count = evidenceByState[code] || 0;
+                const intensity = count > 0 ? Math.min(count / maxCount, 1) : 0;
+                const radius = 1.5 + (count > 0 ? intensity * 1.5 : 0.5);
+                const fillColor = count > 0 
+                    ? `rgba(102, 126, 234, ${0.3 + intensity * 0.7})` 
+                    : '#e0e0e0';
+                const strokeColor = count > 0 ? '#667eea' : '#ccc';
+                const strokeWidth = count > 0 ? 0.3 : 0.1;
+
+                svg += `
+                    <circle 
+                        cx="${data.cx}" 
+                        cy="${data.cy}" 
+                        r="${radius}" 
+                        fill="${fillColor}" 
+                        stroke="${strokeColor}" 
+                        stroke-width="${strokeWidth}"
+                        style="cursor: pointer; transition: all 0.2s;"
+                        onmouseover="this.setAttribute('r', '${radius * 1.3}'); this.setAttribute('stroke-width', '0.5');"
+                        onmouseout="this.setAttribute('r', '${radius}'); this.setAttribute('stroke-width', '${strokeWidth}');"
+                        onclick="showStateInfo('${code}', '${data.name}', ${count})"
+                        data-state="${code}"
+                        data-count="${count}"
+                    />
+                    <text 
+                        x="${data.cx}" 
+                        y="${data.cy + 0.3}" 
+                        font-size="0.8" 
+                        text-anchor="middle" 
+                        fill="${count > 0 ? '#2c3e50' : '#999'}"
+                        font-weight="${count > 0 ? '600' : '400'}"
+                        pointer-events="none"
+                    >${code}</text>
+                `;
+            });
+
+            svg += '</svg>';
+
+            container.innerHTML = svg;
+
+            // Add legend
+            const legend = document.createElement('div');
+            legend.style.cssText = 'margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;';
+            legend.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <div style="width: 12px; height: 12px; background: #e0e0e0; border-radius: 50%; border: 1px solid #ccc;"></div>
+                    <span style="font-size: 0.85rem; color: #666;">No data</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <div style="width: 12px; height: 12px; background: rgba(102, 126, 234, 0.5); border-radius: 50%; border: 1px solid #667eea;"></div>
+                    <span style="font-size: 0.85rem; color: #666;">Has evidence</span>
+                </div>
+                <div style="font-size: 0.85rem; color: #666; margin-left: auto;">
+                    <strong>Total states with evidence:</strong> ${Object.keys(evidenceByState).length}
+                </div>
+            `;
+            container.parentElement.appendChild(legend);
+        }
+
+        // Show state info when clicked
+        function showStateInfo(code, name, count) {
+            const stateInfo = document.getElementById('state-info');
+            const stateName = document.getElementById('state-name');
+            const stateDetails = document.getElementById('state-details');
+
+            if (!stateInfo || !stateName || !stateDetails) return;
+
+            // Get evidence for this state
+            const stateEvidence = evidenceItems.filter(item => item.location === code);
+            
+            stateName.textContent = `${name} (${code})`;
+            
+            let detailsHTML = `
+                <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <h4 style="color: #2c3e50; font-size: 1rem; margin-bottom: 0.5rem;">Total Evidence</h4>
+                    <div style="font-size: 2rem; font-weight: 800; color: #667eea;">${count}</div>
+                </div>
+            `;
+
+            if (stateEvidence.length > 0) {
+                // Count by level
+                const byLevel = {};
+                const byIntervention = {};
+                stateEvidence.forEach(item => {
+                    byLevel[item.level] = (byLevel[item.level] || 0) + 1;
+                    if (item.intervention) {
+                        byIntervention[item.intervention] = (byIntervention[item.intervention] || 0) + 1;
+                    }
+                });
+
+                detailsHTML += `
+                    <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #51cf66;">
+                        <h4 style="color: #2c3e50; font-size: 1rem; margin-bottom: 0.5rem;">Evidence Levels</h4>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #51cf66;">${Object.keys(byLevel).length}</div>
+                        <p style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">Different levels represented</p>
+                    </div>
+                `;
+
+                if (Object.keys(byIntervention).length > 0) {
+                    detailsHTML += `
+                        <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #ffa94d;">
+                            <h4 style="color: #2c3e50; font-size: 1rem; margin-bottom: 0.5rem;">Interventions</h4>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #ffa94d;">${Object.keys(byIntervention).length}</div>
+                            <p style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">Unique interventions</p>
+                        </div>
+                    `;
+                }
+
+                // Recent evidence
+                const recent = stateEvidence.filter(item => {
+                    if (!item.date) return false;
+                    const date = new Date(item.date);
+                    const twoYearsAgo = new Date();
+                    twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+                    return date >= twoYearsAgo;
+                }).length;
+
+                detailsHTML += `
+                    <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #764ba2;">
+                        <h4 style="color: #2c3e50; font-size: 1rem; margin-bottom: 0.5rem;">Recent Evidence</h4>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #764ba2;">${recent}</div>
+                        <p style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">Last 2 years</p>
+                    </div>
+                `;
+            }
+
+            stateDetails.innerHTML = detailsHTML;
+            stateInfo.style.display = 'block';
+        }
+        
+        // Add button to load sample data (for testing) and ensure timeline renders
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                console.log('Window loaded, rendering timeline...');
+                const header = document.querySelector('header');
+                if (header) {
+                    // Check if we should show the sample data button
+                    const saved = localStorage.getItem('evidenceLadder');
+                    const hasData = saved && JSON.parse(saved).length > 0;
+                    
+                    if (!hasData) {
+                        const sampleBtn = document.createElement('button');
+                        sampleBtn.textContent = '📊 Load Sample Data to See Timeline';
+                        sampleBtn.className = 'btn';
+                        sampleBtn.style.marginTop = '1rem';
+                        sampleBtn.style.width = 'auto';
+                        sampleBtn.style.padding = '0.75rem 1.5rem';
+                        sampleBtn.style.fontSize = '0.95rem';
+                        sampleBtn.onclick = function() {
+                            addSampleData();
+                            this.style.display = 'none';
+                            // Scroll to timeline
+                            setTimeout(() => {
+                                document.getElementById('timeline-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 100);
+                        };
+                        header.appendChild(sampleBtn);
+                    }
+                }
+                // Always render timeline on load
+                renderTimeline();
+            }, 300);
+        });
+    </script>
+</body>
+</html>
